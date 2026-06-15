@@ -121,22 +121,14 @@
       "description": "Default prompt to fall back to when no tile prompt is explicitly provided."
     }
   },
-  "vertex_ai_settings": {
-    "use_vertex_ai": {
+  "cloud_run_gpu_settings": {
+    "use_cloud_run_gpu": {
       "value": false,
-      "description": "Enable or disable Agent Platform (formerly Vertex AI) prediction endpoint usage."
+      "description": "Enable or disable Cloud Run GPU prediction service usage."
     },
-    "project_id": {
+    "gpu_service_url": {
       "value": "",
-      "description": "Google Cloud Project ID."
-    },
-    "location": {
-      "value": "us-central1",
-      "description": "GCP location/region where the endpoint is deployed."
-    },
-    "endpoint_id": {
-      "value": "",
-      "description": "Agent Platform (formerly Vertex AI) custom prediction endpoint ID."
+      "description": "The URL of the deployed Cloud Run GPU container service."
     }
   }
 }

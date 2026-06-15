@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient, isMockMode } from '../../../utils/supabase/server';
 import { configs } from '../../../utils/configLoader';
-import { predictVertexAI } from '../../../utils/vertexClient';
+import { predictCloudRunGpu } from '../../../utils/cloudRunGpuClient';
 
 const COMFYUI_URL = process.env.COMFYUI_URL || configs.comfyui_server;
 
@@ -74,8 +74,8 @@ export async function POST(request: Request) {
     // 3. Image Generation Logic (Dual-Mode: Vertex AI or Local ComfyUI)
     let imageBuffer: Buffer | null = null;
 
-    if (configs.vertex_ai_settings.use_vertex_ai) {
-      console.log('Routing generation request to Google Cloud Vertex AI Custom Prediction Endpoint...');
+    if (configs.cloud_run_gpu_settings.use_cloud_run_gpu) {
+      console.log('Routing generation request to Google Cloud Run GPU Service...');
       const arrayBuffer = await file.arrayBuffer();
       const fileBuffer = Buffer.from(arrayBuffer);
       const base64Input = fileBuffer.toString('base64');
@@ -200,11 +200,11 @@ export async function POST(request: Request) {
       };
 
       try {
-        const base64Output = await predictVertexAI(workflow, base64Input);
+        const base64Output = await predictCloudRunGpu(workflow, base64Input);
         imageBuffer = Buffer.from(base64Output, 'base64');
       } catch (err: any) {
-        console.error('Vertex AI prediction failed:', err);
-        throw new Error(`Vertex AI generation failed: ${err.message}`);
+        console.error('Cloud Run GPU prediction failed:', err);
+        throw new Error(`Cloud Run GPU generation failed: ${err.message}`);
       }
     } else {
       // 3. Upload original image to ComfyUI's input folder

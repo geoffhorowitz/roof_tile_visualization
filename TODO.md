@@ -61,7 +61,7 @@ This file outlines the features and fixes that are currently outstanding, their 
   The Next.js application only runs locally. For production, it needs to be containerized and deployed. To avoid network egress charges and minimize latency with the Cloud Run GPU service, the application needs to be deployed in the same GCP region.
 * **Proposed Long-Term Approach:** 
   Deploy the Next.js application to Google Cloud Run:
-  - `[ ]` Create a production-ready `Dockerfile` for the Next.js application.
+  - `[x]` Create a production-ready `Dockerfile` for the Next.js application.
   - `[ ]` Configure Google Cloud Artifact Registry and Cloud Build to build and host the container images.
   - `[ ]` Deploy the application container to Google Cloud Run in the same GCP region (e.g., `us-central1`) as the Cloud Run GPU service.
   - `[ ]` Bind the production custom domain and configure production environment variables (e.g., Supabase keys, Cloud Run GPU target project and service URL configuration).

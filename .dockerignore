@@ -1,0 +1,9 @@
+.env*.local
+.env*.cloud
+.git
+.next
+node_modules
+out
+README.md
+TODO.md
+agent_artifacts

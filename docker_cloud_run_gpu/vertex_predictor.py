@@ -19,25 +19,30 @@ def start_comfyui():
     global comfyui_process
     print("Starting local ComfyUI API server...")
     
-    # ComfyUI is installed at workdir (/app) in the Docker image
+    # ComfyUI is installed at workdir (/app) in the Docker image.
+    # Pass stdout and stderr to sys.stdout and sys.stderr so ComfyUI logs are visible in Cloud Logging.
     comfyui_process = subprocess.Popen(
-        ["python3", "main.py", "--listen", "127.0.0.1", "--port", str(COMFYUI_PORT)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL
+        ["python3", "-u", "main.py", "--listen", "127.0.0.1", "--port", str(COMFYUI_PORT)],
+        stdout=sys.stdout,
+        stderr=sys.stderr
     )
     
-    # Wait for ComfyUI to fully start and listen
-    print("Waiting for ComfyUI to start...")
-    for _ in range(30):
+    # Wait for ComfyUI to fully start and listen (timeout increased to 240 seconds for cold boot / model initialization)
+    timeout_seconds = 240
+    print(f"Waiting for ComfyUI to start (timeout: {timeout_seconds}s)...")
+    for i in range(timeout_seconds):
         try:
             with urllib.request.urlopen(COMFYUI_URL, timeout=1) as response:
                 if response.status == 200:
                     print("ComfyUI server is online and reachable!")
                     return
         except Exception:
+            # Print a status indicator every 10 seconds to show we are still waiting
+            if i % 10 == 0 and i > 0:
+                print(f"Still waiting for ComfyUI to boot ({i}s/{timeout_seconds}s)...")
             time.sleep(1)
             
-    print("Error: ComfyUI server failed to start within 30 seconds.")
+    print(f"Error: ComfyUI server failed to start within {timeout_seconds} seconds.")
     sys.exit(1)
 
 class VertexPredictorHandler(BaseHTTPRequestHandler):
@@ -113,8 +118,9 @@ class VertexPredictorHandler(BaseHTTPRequestHandler):
             is_done = False
             output_filename = None
             poll_attempts = 0
+            max_poll_attempts = 180 # 180 * 2 seconds = 360 seconds (6 minutes)
             
-            while not is_done and poll_attempts < 60:
+            while not is_done and poll_attempts < max_poll_attempts:
                 time.sleep(2)
                 poll_attempts += 1
                 try:

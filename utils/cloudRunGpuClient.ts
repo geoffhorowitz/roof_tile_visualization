@@ -89,6 +89,12 @@ async function getServiceAccountIdToken(serviceAccountKey: string, targetAudienc
  */
 async function getIdToken(targetAudience: string): Promise<string> {
   const nowMs = Date.now();
+  
+  // Skip GCP authentication for local testing
+  if (targetAudience.startsWith('http://localhost') || targetAudience.startsWith('http://127.0.0.1')) {
+    return 'local-dummy-token';
+  }
+
   if (tokenCache && tokenCache.expiresAt > nowMs + 60000) {
     return tokenCache.token;
   }

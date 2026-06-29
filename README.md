@@ -31,8 +31,8 @@ For production Cloud Run GPU (Scale-to-Zero) deployment, see [CLOUD_RUN_GPU_SETU
    # Linux/macOS:
    source .venv/bin/activate
 
-   # Install dependencies (NVIDIA CUDA 12.1 torch setup)
-   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+   # Install dependencies (NVIDIA CUDA 12.4 torch setup)
+   pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
    pip install -r requirements.txt
    ```
 2. Download model checkpoints:

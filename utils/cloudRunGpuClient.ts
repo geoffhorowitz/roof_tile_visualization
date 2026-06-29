@@ -179,3 +179,30 @@ export async function predictCloudRunGpu(workflowJson: object, base64Image: stri
 
   return prediction.image;
 }
+
+/**
+ * Checks the health of the Cloud Run GPU backend by querying its /health endpoint.
+ */
+export async function checkCloudRunGpuHealth(): Promise<boolean> {
+  const { gpu_service_url } = configs.cloud_run_gpu_settings;
+  if (!gpu_service_url) {
+    return false;
+  }
+  const baseUrl = gpu_service_url.replace(/\/+$/, '');
+  const url = `${baseUrl}/health`;
+  try {
+    const token = await getIdToken(baseUrl);
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      signal: AbortSignal.timeout(3000)
+    });
+    return res.status === 200;
+  } catch (error) {
+    console.error('Cloud Run GPU health check failed:', error);
+    return false;
+  }
+}
+

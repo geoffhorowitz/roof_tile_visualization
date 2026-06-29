@@ -25,6 +25,10 @@ export default function Home() {
   const [useSlider, setUseSlider] = useState(false);
   const [showBeforeImage, setShowBeforeImage] = useState(false);
 
+  // Backend Connection States
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline' | 'blank'>('checking');
+  const [backendMode, setBackendMode] = useState<string>('');
+
   const router = useRouter();
 
   useEffect(() => {
@@ -39,6 +43,59 @@ export default function Home() {
     };
     fetchUserSession();
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    let pollingInterval: NodeJS.Timeout | null = null;
+    let transitionTimer: NodeJS.Timeout | null = null;
+
+    const checkStatus = async () => {
+      try {
+        const res = await fetch('/api/backend-status');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === 'online') {
+            setBackendStatus('online');
+            setBackendMode(data.mode);
+            
+            // Stop polling once connected (online)
+            if (pollingInterval) {
+              clearInterval(pollingInterval);
+              pollingInterval = null;
+            }
+            
+            // The green light stays on for 5 mins then goes blank (Slate-500 neutral dot / no glow)
+            transitionTimer = setTimeout(() => {
+              setBackendStatus('blank');
+            }, 300000); // 5 minutes (300,000ms)
+          } else {
+            setBackendStatus('offline');
+            setBackendMode(data.mode);
+          }
+        } else {
+          setBackendStatus('offline');
+        }
+      } catch (err) {
+        console.error('Failed to query backend health:', err);
+        setBackendStatus('offline');
+      }
+    };
+
+    // Run initial health check on load
+    checkStatus();
+
+    // If offline or checking, poll every 30 seconds to detect when service turns online
+    pollingInterval = setInterval(() => {
+      checkStatus();
+    }, 30000); // Poll every 30 seconds
+
+    return () => {
+      if (pollingInterval) clearInterval(pollingInterval);
+      if (transitionTimer) clearTimeout(transitionTimer);
+    };
+  }, [user]);
+
 
   const handleImageSelected = (file: File, previewUrl: string) => {
     setOriginalImage(file);
@@ -143,17 +200,37 @@ export default function Home() {
         </div>
         
         {user && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', background: 'rgba(255, 255, 255, 0.03)', padding: '8px 16px', borderRadius: 'var(--radius-full)', border: '1px solid var(--glass-border)' }}>
-            <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              👤 {user.email}
-            </span>
-            <button
-              onClick={handleSignOut}
-              className="tab-button"
-              style={{ padding: '4px 12px', border: '1px solid var(--glass-border)', fontSize: '0.8rem' }}
-            >
-              Sign Out
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', flexWrap: 'wrap' }}>
+            {/* Connection Status Indicator */}
+            <div className="status-indicator">
+              <span className={`status-dot ${backendStatus}`}></span>
+              <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                {backendMode ? `${backendMode}: ` : ''}
+                <strong style={{ 
+                  color: 
+                    backendStatus === 'online' ? 'var(--success)' : 
+                    backendStatus === 'offline' ? '#ef4444' : 
+                    backendStatus === 'checking' ? '#f59e0b' : 'var(--text-secondary)',
+                  textTransform: 'capitalize'
+                }}>
+                  {backendStatus === 'blank' ? 'ready' : backendStatus}
+                </strong>
+              </span>
+            </div>
+
+            {/* User Session and Sign Out */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', background: 'rgba(255, 255, 255, 0.03)', padding: '8px 16px', borderRadius: 'var(--radius-full)', border: '1px solid var(--glass-border)' }}>
+              <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                👤 {user.email}
+              </span>
+              <button
+                onClick={handleSignOut}
+                className="tab-button"
+                style={{ padding: '4px 12px', border: '1px solid var(--glass-border)', fontSize: '0.8rem' }}
+              >
+                Sign Out
+              </button>
+            </div>
           </div>
         )}
       </header>

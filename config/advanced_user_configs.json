@@ -120,5 +120,15 @@
       "value": "red terracotta spanish roof tiles",
       "description": "Default prompt to fall back to when no tile prompt is explicitly provided."
     }
+  },
+  "cloud_run_gpu_settings": {
+    "use_cloud_run_gpu": {
+      "value": false,
+      "description": "Enable or disable Cloud Run GPU prediction service usage."
+    },
+    "gpu_service_url": {
+      "value": "",
+      "description": "The URL of the deployed Cloud Run GPU container service."
+    }
   }
 }

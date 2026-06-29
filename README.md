@@ -15,7 +15,9 @@ A premium Next.js web application designed to allow users to upload an image of 
 
 ## Local AI Setup (ComfyUI Backend)
 
-For a complete step-by-step model setup guide, see [LOCAL_AI_SETUP.md](file:///c:/Users/geoff/github_repos/personal/roof_tile_visualizer/docs/LOCAL_AI_SETUP.md).
+For a complete step-by-step model setup guide, see [LOCAL_AI_SETUP.md](file:///home/gh-wsl/github_repos/personal/roof_tile_visualizer/docs/LOCAL_AI_SETUP.md).
+
+For production Cloud Run GPU (Scale-to-Zero) deployment, see [CLOUD_RUN_GPU_SETUP.md](file:///home/gh-wsl/github_repos/personal/roof_tile_visualizer/docs/CLOUD_RUN_GPU_SETUP.md).
 
 1. Clone and install ComfyUI:
    ```bash
@@ -29,12 +31,12 @@ For a complete step-by-step model setup guide, see [LOCAL_AI_SETUP.md](file:///c
    # Linux/macOS:
    source .venv/bin/activate
 
-   # Install dependencies (NVIDIA CUDA 12.1 torch setup)
-   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+   # Install dependencies (NVIDIA CUDA 12.4 torch setup)
+   pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
    pip install -r requirements.txt
    ```
 2. Download model checkpoints:
-   - Save the SDXL Inpainting checkpoint (e.g., `sd_xl_base_1.0_inpainting_0.1.safetensors`) into `ComfyUI/models/checkpoints/`
+   - Save the standard SDXL Base checkpoint (e.g., `sd_xl_base_1.0.safetensors`) into `ComfyUI/models/checkpoints/`
    - Save the SAM 3.1 multiplex model `sam3.1_multiplex_fp16.safetensors` into `ComfyUI/models/checkpoints/` (required for native SAM 3.1 segmentation)
    - Save [ControlNet SDXL Depth](https://huggingface.co/diffusers/controlnet-depth-sdxl-1.0/resolve/main/diffusion_pytorch_model.safetensors) into `ComfyUI/models/controlnet/`
 3. Install Custom Node Extensions:

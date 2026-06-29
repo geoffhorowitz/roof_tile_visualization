@@ -44,6 +44,10 @@ export const configs = {
     positive_prompt_template: rawConfigs.prompts.positive_prompt_template.value,
     negative_prompt: rawConfigs.prompts.negative_prompt.value,
     default_tile_prompt: rawConfigs.prompts.default_tile_prompt.value,
+  },
+  cloud_run_gpu_settings: {
+    use_cloud_run_gpu: process.env.GPU_USE_ENDPOINT === 'true' || ((rawConfigs as any).cloud_run_gpu_settings?.use_cloud_run_gpu?.value ?? false),
+    gpu_service_url: process.env.GPU_SERVICE_URL || ((rawConfigs as any).cloud_run_gpu_settings?.gpu_service_url?.value ?? ''),
   }
 };
 export default configs;
